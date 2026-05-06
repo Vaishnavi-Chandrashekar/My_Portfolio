@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vaishnavi Chandrashekar — BI Data Analyst</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #13161e;
+      --surface2: #1a1e28;
+      --border: #252a38;
+      --accent: #c8f064;
+      --accent2: #5b8fff;
+      --text: #e8ecf4;
+      --text-muted: #7a8299;
+      --text-dim: #4a5068;
+      --serif: 'DM Serif Display', serif;
+      --sans: 'DM Sans', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    .layout { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 40px 28px;
+      position: sticky; top: 0; height: 100vh;
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 32px;
+    }
+
+    .avatar-ring {
+      width: 88px; height: 88px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--serif); font-size: 32px; color: var(--bg); flex-shrink: 0;
+    }
+
+    .sidebar-name { font-family: var(--serif); font-size: 22px; line-height: 1.2; color: var(--text); margin-top: 4px; }
+    .sidebar-role { font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-family: var(--mono); margin-top: 6px; }
+    .sidebar-divider { height: 1px; background: var(--border); }
+    .contact-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+    .contact-item { display: flex; align-items: flex-start; gap: 12px; }
+    .contact-icon { width: 34px; height: 34px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+    .contact-label { font-size: 11px; font-family: var(--mono); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .contact-value { font-size: 13px; color: var(--text); word-break: break-all; }
+    .contact-value a { color: var(--text); text-decoration: none; transition: color 0.2s; }
+    .contact-value a:hover { color: var(--accent); }
+
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn { width: 100%; background: none; border: none; padding: 10px 14px; text-align: left; font-family: var(--sans); font-size: 14px; font-weight: 500; color: var(--text-muted); border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
+    .nav-btn::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--text-dim); transition: all 0.2s; }
+    .nav-btn:hover, .nav-btn.active { background: var(--surface2); color: var(--text); }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn.active::before { background: var(--accent); width: 6px; height: 6px; }
+
+    .main { padding: 48px 52px; overflow-y: auto; }
+    .page { display: none; animation: fadeUp 0.4s ease; }
+    .page.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-title { font-family: var(--serif); font-size: 36px; color: var(--text); margin-bottom: 8px; }
+    .page-subtitle { font-family: var(--mono); font-size: 12px; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 40px; }
+
+    .about-summary { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; padding: 24px 28px; margin-bottom: 40px; font-size: 15px; line-height: 1.8; color: #c5cad8; }
+    .about-summary p + p { margin-top: 12px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; transition: border-color 0.2s, transform 0.2s; }
+    .stat-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .stat-number { font-family: var(--serif); font-size: 32px; color: var(--accent); line-height: 1; }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 6px; font-family: var(--mono); }
+
+    .section-heading { font-family: var(--serif); font-size: 22px; color: var(--text); margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+    .section-heading::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .what-i-do-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+    .service-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; display: flex; gap: 16px; align-items: flex-start; transition: border-color 0.2s; }
+    .service-card:hover { border-color: var(--accent2); }
+    .service-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .service-title { font-weight: 600; font-size: 14px; color: var(--text); margin-bottom: 4px; }
+    .service-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+    .timeline-section { margin-bottom: 44px; }
+    .timeline-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+    .timeline-icon { width: 38px; height: 38px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .timeline-title { font-family: var(--serif); font-size: 20px; color: var(--text); }
+    .timeline-list { list-style: none; border-left: 2px solid var(--border); padding-left: 24px; display: flex; flex-direction: column; gap: 28px; }
+    .timeline-item { position: relative; }
+    .timeline-item::before { content: ''; position: absolute; left: -30px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+    .timeline-item-title { font-weight: 600; font-size: 15px; color: var(--text); }
+    .timeline-meta { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; flex-wrap: wrap; }
+    .timeline-company { font-size: 13px; color: var(--accent2); font-weight: 500; }
+    .timeline-date { font-size: 12px; font-family: var(--mono); color: var(--text-muted); background: var(--surface2); padding: 2px 8px; border-radius: 4px; }
+    .timeline-bullets { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .timeline-bullets li { font-size: 13px; color: #9aa0b8; padding-left: 14px; position: relative; line-height: 1.6; }
+    .timeline-bullets li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-size: 11px; }
+
+    .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .skill-group { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .skill-group-title { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-tag { font-size: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; color: var(--text-muted); transition: all 0.2s; }
+    .skill-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+    .projects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .project-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; transition: border-color 0.2s, transform 0.2s; display: flex; flex-direction: column; }
+    .project-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .project-label { font-family: var(--mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+    .project-name { font-family: var(--serif); font-size: 18px; color: var(--text); margin-bottom: 12px; line-height: 1.3; }
+    .project-desc { font-size: 13px; color: var(--text-muted); line-height: 1.7; flex: 1; margin-bottom: 16px; }
+    .project-stack { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stack-tag { font-size: 11px; font-family: var(--mono); background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 3px 8px; color: var(--accent2); }
+
+    .cert-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+    .cert-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; gap: 14px; align-items: flex-start; transition: border-color 0.2s; }
+    .cert-card:hover { border-color: var(--accent2); }
+    .cert-badge { width: 42px; height: 42px; border-radius: 10px; background: linear-gradient(135deg, #1c2340, #252a3a); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .cert-name { font-weight: 600; font-size: 14px; color: var(--text); margin-bottom: 4px; }
+    .cert-issuer { font-size: 12px; font-family: var(--mono); color: var(--accent2); }
+
+    .award-card { background: linear-gradient(135deg, #1a2010, #0d1a08); border: 1px solid #2e4020; border-radius: 14px; padding: 24px 28px; display: flex; gap: 20px; align-items: flex-start; margin-bottom: 40px; }
+    .award-icon { font-size: 36px; flex-shrink: 0; }
+    .award-title { font-family: var(--serif); font-size: 20px; color: var(--accent); margin-bottom: 6px; }
+    .award-desc { font-size: 13px; color: #8aaa72; line-height: 1.7; }
+
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+    .contact-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; display: flex; gap: 14px; align-items: center; transition: border-color 0.2s; }
+    .contact-card:hover { border-color: var(--accent); }
+    .contact-card-icon { font-size: 24px; width: 50px; height: 50px; background: var(--surface2); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .contact-card-label { font-size: 12px; font-family: var(--mono); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+    .contact-card-value { font-size: 14px; color: var(--text); }
+    .contact-card-value a { color: var(--text); text-decoration: none; transition: color 0.2s; }
+    .contact-card-value a:hover { color: var(--accent); }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .main { padding: 32px 24px; }
+      .stats-grid, .what-i-do-grid, .projects-grid, .cert-grid, .contact-grid, .skills-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="avatar-ring">VC</div>
+      <div class="sidebar-name">Vaishnavi<br>Chandrashekar</div>
+      <div class="sidebar-role">BI Data Analyst</div>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <ul class="contact-list">
+      <li class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-value"><a href="mailto:vaishnavic.chandrashekar@gmail.com">vaishnavic.chandrashekar@gmail.com</a></div>
+        </div>
+      </li>
+      <li class="contact-item">
+        <div class="contact-icon">📱</div>
+        <div>
+          <div class="contact-label">Phone</div>
+          <div class="contact-value"><a href="tel:+919742459007">+91 97424 59007</a></div>
+        </div>
+      </li>
+      <li class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label">Location</div>
+          <div class="contact-value">Bangalore, India</div>
+        </div>
+      </li>
+      <li class="contact-item">
+        <div class="contact-icon">🔗</div>
+        <div>
+          <div class="contact-label">LinkedIn</div>
+          <div class="contact-value"><a href="https://linkedin.com/in/vaishnavi-chandrashekar" target="_blank">vaishnavi-chandrashekar</a></div>
+        </div>
+      </li>
+      <li class="contact-item">
+        <div class="contact-icon">🐙</div>
+        <div>
+          <div class="contact-label">GitHub</div>
+          <div class="contact-value"><a href="https://github.com/Vaishnavi-Chandrashekar" target="_blank">Vaishnavi-Chandrashekar</a></div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="sidebar-divider"></div>
+
+    <nav>
+      <ul class="nav-list">
+        <li><button class="nav-btn active" data-page="about">About</button></li>
+        <li><button class="nav-btn" data-page="resume">Resume</button></li>
+        <li><button class="nav-btn" data-page="projects">Projects</button></li>
+        <li><button class="nav-btn" data-page="certifications">Certifications</button></li>
+        <li><button class="nav-btn" data-page="contact">Contact</button></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ABOUT -->
+    <article class="page active" id="about">
+      <h1 class="page-title">About me</h1>
+      <p class="page-subtitle">// who I am</p>
+
+      <div class="about-summary">
+        <p>BI Data Analyst with 2+ years of experience transforming complex data into decisions that move the needle.</p>
+        <p>A data science enthusiast constantly bridging analytics and ML — including a churn classification model at 87% accuracy that contributed to a 12% reduction in churn at ZeroFox. Recognized with the Pinnacle Award for outstanding analytical contributions. Skilled at translating business problems into actionable frameworks — from writing complex SQL queries to building dashboards that stakeholders actually use.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number">2+</div>
+          <div class="stat-label">Years Experience</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">10+</div>
+          <div class="stat-label">Dashboards Built</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">~0%</div>
+          <div class="stat-label">Reporting Error Rate</div>
+        </div>
+      </div>
+
+      <h2 class="section-heading">What I do</h2>
+      <div class="what-i-do-grid">
+        <div class="service-card">
+          <div class="service-icon">📊</div>
+          <div>
+            <div class="service-title">Dashboard & BI Development</div>
+            <div class="service-desc">Building production-grade dashboards in Apache Superset and Power BI that track KPIs, risk metrics, and customer health scores used daily by business teams.</div>
+          </div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🧠</div>
+          <div>
+            <div class="service-title">Machine Learning & Predictive Modeling</div>
+            <div class="service-desc">Applying classification and regression models to real business problems — from churn prediction to fraud detection — using Python and scikit-learn.</div>
+          </div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🗄️</div>
+          <div>
+            <div class="service-title">SQL</div>
+            <div class="service-desc">Writing and optimizing complex SQL queries, building data validation frameworks, and delivering near-zero error reporting pipelines.</div>
+          </div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🔍</div>
+          <div>
+            <div class="service-title">Analytics & Stakeholder Insights</div>
+            <div class="service-desc">Translating ambiguous business questions into clear analytical frameworks, collaborating with product, sales, and customer success to drive data-informed decisions.</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- RESUME -->
+    <article class="page" id="resume">
+      <h1 class="page-title">Resume</h1>
+      <p class="page-subtitle">// experience & education</p>
+
+      <div class="timeline-section">
+        <div class="timeline-header">
+          <div class="timeline-icon">💼</div>
+          <div class="timeline-title">Experience</div>
+        </div>
+        <ol class="timeline-list">
+          <li class="timeline-item">
+            <div class="timeline-item-title">Business Intelligence Data Analyst</div>
+            <div class="timeline-meta">
+              <span class="timeline-company">ZeroFox</span>
+              <span class="timeline-date">Aug 2024 – Present</span>
+            </div>
+            <ul class="timeline-bullets">
+              <li>Built a customer churn classification model (Python, scikit-learn) achieving 87% accuracy — contributing to a 12% reduction in customer churn.</li>
+              <li>Performed cohort analysis on large-scale customer datasets to identify at-risk segments feeding directly into renewal strategy.</li>
+              <li>Designed and maintained 10+ Apache Superset dashboards tracking KPIs, risk metrics, and customer health scores used daily by sales and CS teams.</li>
+              <li>Optimized SQL queries reducing execution time by 30% and improving dashboard performance by 20%.</li>
+              <li>Built data validation frameworks achieving near-zero reporting errors in production dashboards.</li>
+              <li>Collaborated with product, sales, and customer success to define metrics and translate business problems into analytical solutions.</li>
+            </ul>
+          </li>
+          <li class="timeline-item">
+            <div class="timeline-item-title">Data Science Intern</div>
+            <div class="timeline-meta">
+              <span class="timeline-company">Geeklurn AI Software Solutions Pvt Ltd</span>
+              <span class="timeline-date">Dec 2022 – Nov 2023</span>
+            </div>
+            <ul class="timeline-bullets">
+              <li>Built regression and classification models using Python (scikit-learn, pandas, NumPy) across multiple client domains.</li>
+              <li>Performed EDA to identify patterns, detect anomalies, and improve feature selection for downstream models.</li>
+              <li>Evaluated model performance using accuracy, precision, recall, F1, and cross-validation.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <div class="timeline-section">
+        <div class="timeline-header">
+          <div class="timeline-icon">🎓</div>
+          <div class="timeline-title">Education</div>
+        </div>
+        <ol class="timeline-list">
+          <li class="timeline-item">
+            <div class="timeline-item-title">Master of Computer Applications (MCA)</div>
+            <div class="timeline-meta">
+              <span class="timeline-company">Jain University, Bangalore</span>
+              <span class="timeline-date">Aug 2023 – Dec 2025</span>
+            </div>
+          </li>
+          <li class="timeline-item">
+            <div class="timeline-item-title">B.Sc – Physics, Mathematics & Computer Science</div>
+            <div class="timeline-meta">
+              <span class="timeline-company">The Oxford College of Science, Bangalore</span>
+              <span class="timeline-date">2018 – 2021</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <h2 class="section-heading">Technical Skills</h2>
+      <div class="skills-grid">
+        <div class="skill-group">
+          <div class="skill-group-title">Languages & Libraries</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Python</span>
+            <span class="skill-tag">SQL</span>
+            <span class="skill-tag">scikit-learn</span>
+            <span class="skill-tag">pandas</span>
+            <span class="skill-tag">NumPy</span>
+            <span class="skill-tag">matplotlib</span>
+            <span class="skill-tag">seaborn</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-title">ML & Statistical</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Classification</span>
+            <span class="skill-tag">Regression</span>
+            <span class="skill-tag">Random Forest</span>
+            <span class="skill-tag">XGBoost</span>
+            <span class="skill-tag">SVM</span>
+            <span class="skill-tag">EDA</span>
+            <span class="skill-tag">A/B Testing</span>
+            <span class="skill-tag">Cohort Analysis</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-title">BI & Visualization</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Apache Superset</span>
+            <span class="skill-tag">Power BI</span>
+            <span class="skill-tag">Jupyter Notebooks</span>
+            <span class="skill-tag">Streamlit</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-title">Databases & Workflow</div>
+          <div class="skill-tags">
+            <span class="skill-tag">MySQL</span>
+            <span class="skill-tag">Query Optimization</span>
+            <span class="skill-tag">ETL</span>
+            <span class="skill-tag">Git</span>
+            <span class="skill-tag">Data Validation</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- PROJECTS -->
+    <article class="page" id="projects">
+      <h1 class="page-title">Projects</h1>
+      <p class="page-subtitle">// things I've built</p>
+
+      <div class="projects-grid">
+
+        <div class="project-card">
+                    <div class="project-label">Machine Learning · Power BI</div>
+
+          <a href="https://github.com/Vaishnavi-Chandrashekar/Telecom-Churn-Analysis" 
+   target="_blank" 
+   class="project-name">Telecom Churn Analysis ↗</a>
+          <div class="project-desc">Analyzed customer churn behavior and built a predictive model to identify at-risk customers. Combined MySQL for ETL, Power BI for visualization, and Random Forest for ML prediction — covering the full pipeline from data processing to business insight delivery.</div>
+          <div class="project-stack">
+            <span class="stack-tag">Python</span>
+            <span class="stack-tag">scikit-learn</span>
+            <span class="stack-tag">pandas</span>
+            <span class="stack-tag">MySQL</span>
+            <span class="stack-tag">Power BI</span>
+            <span class="stack-tag">Excel</span>
+          </div>
+        </div>
+
+        <div class="project-card">
+          <div class="project-label">Machine Learning · Streamlit App</div>
+           <a href="https://github.com/Vaishnavi-Chandrashekar/Fraud-Detection-Predictor" 
+   target="_blank" 
+   class="project-name">Fraud Detection Predictor ↗</a>
+          <div class="project-desc">Built an end-to-end fraud detection system for financial transactions — from data analysis in Jupyter to a trained ML pipeline deployed as a real-time Streamlit web app. Users can test transactions live and receive instant fraud or legitimate predictions.</div>
+          <div class="project-stack">
+            <span class="stack-tag">Python</span>
+            <span class="stack-tag">scikit-learn</span>
+            <span class="stack-tag">pandas</span>
+            <span class="stack-tag">Streamlit</span>
+            <span class="stack-tag">Joblib</span>
+            <span class="stack-tag">Imblearn</span>
+          </div>
+        </div>
+
+        <div class="project-card">
+          <div class="project-label">Anomaly Detection</div>
+            <a href="https://github.com/Vaishnavi-Chandrashekar/Credit-Card-Fraud-Detection-Anomaly-Analysis" 
+   target="_blank" 
+   class="project-name">Credit Card Fraud Detection & Anomaly Analysis ↗</a>
+          <div class="project-desc">Identified fraudulent transactions using anomaly detection techniques and data visualization. Focused on understanding how fraudulent behavior differs from normal transaction patterns — surfacing insights interpretable for non-technical audiences.</div>
+          <div class="project-stack">
+            <span class="stack-tag">Python</span>
+            <span class="stack-tag">scikit-learn</span>
+            <span class="stack-tag">pandas</span>
+            <span class="stack-tag">NumPy</span>
+            <span class="stack-tag">matplotlib</span>
+            <span class="stack-tag">seaborn</span>
+          </div>
+        </div>
+
+        <div class="project-card">
+          <div class="project-label">Predictive Modeling</div>
+           <a href="https://github.com/Vaishnavi-Chandrashekar/customer_shipping_cost" 
+   target="_blank" 
+   class="project-name">Predictive Cost Modeling — Logistics ↗</a>
+          <div class="project-desc">Framed a regression problem to predict shipping costs, translating a real-world operational challenge into a data science solution. Benchmarked Linear, Ridge, and Random Forest algorithms on RMSE and R² metrics, then visualized key cost drivers for non-technical stakeholders.</div>
+          <div class="project-stack">
+            <span class="stack-tag">Python</span>
+            <span class="stack-tag">scikit-learn</span>
+            <span class="stack-tag">pandas</span>
+            <span class="stack-tag">matplotlib</span>
+            <span class="stack-tag">seaborn</span>
+          </div>
+        </div>
+
+        <div class="project-card">
+          <div class="project-label">Business Intelligence</div>
+          <div class="project-name">Sales Insights Dashboard</div>
+          <div class="project-desc">Built a Power BI dashboard to visualize hardware sales trends, helping leadership understand performance gaps and make informed decisions. Wrote SQL queries to extract and transform raw transactional data into a clean model supporting drill-down analysis.</div>
+          <div class="project-stack">
+            <span class="stack-tag">Power BI</span>
+            <span class="stack-tag">SQL</span>
+            <span class="stack-tag">MySQL</span>
+          </div>
+        </div>
+
+
+
+      </div>
+    </article>
+
+    <!-- CERTIFICATIONS -->
+    <article class="page" id="certifications">
+      <h1 class="page-title">Certifications</h1>
+      <p class="page-subtitle">// credentials & recognition</p>
+
+      <div class="award-card">
+        <div class="award-icon">🏆</div>
+        <div>
+          <div class="award-title">Pinnacle Award — ZeroFox (2025)</div>
+          <div class="award-desc">Recognised for exceptional analytical contributions to customer retention strategy and for maintaining the least error rate in reporting outputs across the analytics org.</div>
+        </div>
+      </div>
+
+      <h2 class="section-heading">Certifications</h2>
+      <div class="cert-grid">
+        <div class="cert-card">
+          <div class="cert-badge">🌐</div>
+          <div>
+            <div class="cert-name">Data Analytics Essentials</div>
+            <div class="cert-issuer">Cisco</div>
+          </div>
+        </div>
+        <div class="cert-card">
+          <div class="cert-badge">🔬</div>
+          <div>
+            <div class="cert-name">Introduction to Data Science</div>
+            <div class="cert-issuer">Cisco</div>
+          </div>
+        </div>
+        <div class="cert-card">
+          <div class="cert-badge">🐍</div>
+          <div>
+            <div class="cert-name">Python Essentials 1</div>
+            <div class="cert-issuer">Cisco</div>
+          </div>
+        </div>
+        <div class="cert-card">
+          <div class="cert-badge">🐍</div>
+          <div>
+            <div class="cert-name">Python Essentials 2</div>
+            <div class="cert-issuer">Cisco</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CONTACT -->
+    <article class="page" id="contact">
+      <h1 class="page-title">Contact</h1>
+      <p class="page-subtitle">// get in touch</p>
+
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="contact-card-icon">✉️</div>
+          <div>
+            <div class="contact-card-label">Email</div>
+            <div class="contact-card-value"><a href="mailto:vaishnavic.chandrashekar@gmail.com">vaishnavic.chandrashekar@gmail.com</a></div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">📱</div>
+          <div>
+            <div class="contact-card-label">Phone</div>
+            <div class="contact-card-value"><a href="tel:+919742459007">+91 97424 59007</a></div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">🔗</div>
+          <div>
+            <div class="contact-card-label">LinkedIn</div>
+            <div class="contact-card-value"><a href="https://linkedin.com/in/vaishnavi-chandrashekar" target="_blank">linkedin.com/in/vaishnavi-chandrashekar</a></div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">🐙</div>
+          <div>
+            <div class="contact-card-label">GitHub</div>
+            <div class="contact-card-value"><a href="https://github.com/Vaishnavi-Chandrashekar" target="_blank">github.com/Vaishnavi-Chandrashekar</a></div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">📍</div>
+          <div>
+            <div class="contact-card-label">Location</div>
+            <div class="contact-card-value">Bangalore, India</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </main>
+</div>
+
+<script>
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const pages = document.querySelectorAll('.page');
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.page;
+      navBtns.forEach(b => b.classList.remove('active'));
+      pages.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(target).classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
